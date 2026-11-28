@@ -8,8 +8,16 @@ app/build/
 # Local configuration and secrets
 local.properties
 keystore.properties
+app/keystore/
 *.jks
 *.keystore
+
+# Build artifacts and binaries
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
 
 # Android Studio / IntelliJ
 .idea/
