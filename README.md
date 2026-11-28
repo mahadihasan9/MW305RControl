@@ -24,6 +24,11 @@ capabilities with a touch-friendly UI, live statistics, and English / বাং�
 
 ### Device control
 - View every known client with name, IP, MAC and current speed.
+- Speeds are labelled with arrows: **↓ Down** = internet → device,
+  **↑ Up** = device → internet.
+- **Hide offline devices** — one tap filters out the stale entries the router
+  keeps from earlier sessions (the router's own list is left untouched, so a
+  device reappears as soon as it comes back online). The choice is remembered.
 - **Block / unblock** a device with one tap (creates and removes access-control rules).
 - **Access control**: blacklist or whitelist mode, rule list, per-rule deletion.
 - **Parental control**: select devices, restrict them all day, enable/disable.

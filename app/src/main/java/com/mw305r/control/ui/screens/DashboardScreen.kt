@@ -16,6 +16,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Security
@@ -35,6 +39,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -102,6 +107,7 @@ fun DashboardScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatCard(
                     Modifier.weight(1f),
+                    Icons.Filled.ArrowDownward,
                     tr("Download", "ডাউনলোড"),
                     formatRate(info?.rxRate ?: 0),
                     formatBytes(info?.rxBytes ?: 0) + " " + tr("total", "মোট"),
@@ -109,6 +115,7 @@ fun DashboardScreen(
                 )
                 StatCard(
                     Modifier.weight(1f),
+                    Icons.Filled.ArrowUpward,
                     tr("Upload", "আপলোড"),
                     formatRate(info?.txRate ?: 0),
                     formatBytes(info?.txBytes ?: 0) + " " + tr("total", "মোট"),
@@ -126,9 +133,9 @@ fun DashboardScreen(
                             fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                             color = TextMuted, modifier = Modifier.weight(1f),
                         )
-                        LegendDot(tr("Down", "ডাউন"), Teal)
+                        LegendDot(tr("↓ Down", "↓ ডাউন"), Teal)
                         Spacer(Modifier.width(10.dp))
-                        LegendDot(tr("Up", "আপ"), Indigo)
+                        LegendDot(tr("↑ Up", "↑ আপ"), Indigo)
                     }
                     Spacer(Modifier.height(10.dp))
                     if (state.speedHistory.size < 2) {
@@ -148,6 +155,7 @@ fun DashboardScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatCard(
                     Modifier.weight(1f),
+                    Icons.Filled.Devices,
                     tr("Devices", "ডিভাইস"),
                     state.devices.count { it.online }.toString(),
                     tr("online now", "এখন অনলাইন"),
@@ -155,6 +163,7 @@ fun DashboardScreen(
                 )
                 StatCard(
                     Modifier.weight(1f),
+                    Icons.Filled.Block,
                     tr("Blocked", "ব্লকড"),
                     state.devices.count { it.blocked }.toString(),
                     tr("by access control", "অ্যাক্সেস কন্ট্রোল"),
@@ -266,6 +275,7 @@ private fun SpeedGraph(history: List<Pair<Long, Long>>) {
 @Composable
 private fun StatCard(
     modifier: Modifier,
+    icon: ImageVector,
     label: String,
     value: String,
     sub: String,
@@ -276,7 +286,11 @@ private fun StatCard(
             .background(Surface2, RoundedCornerShape(14.dp))
             .padding(14.dp)
     ) {
-        Text(label.uppercase(), fontSize = 10.5.sp, color = TextMuted, letterSpacing = 0.6.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(13.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(label.uppercase(), fontSize = 10.5.sp, color = TextMuted, letterSpacing = 0.6.sp)
+        }
         Spacer(Modifier.height(6.dp))
         Text(value, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = accent)
         Text(sub, fontSize = 10.5.sp, color = TextMuted)

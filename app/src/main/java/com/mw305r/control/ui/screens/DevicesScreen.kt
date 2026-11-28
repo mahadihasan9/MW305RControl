@@ -8,9 +8,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,7 +45,9 @@ import com.mw305r.control.ui.components.StatusPill
 import com.mw305r.control.ui.components.Tag
 import com.mw305r.control.ui.components.formatRate
 import com.mw305r.control.ui.theme.Danger
+import com.mw305r.control.ui.theme.Indigo
 import com.mw305r.control.ui.theme.Ok
+import com.mw305r.control.ui.theme.Teal
 import com.mw305r.control.ui.theme.TextMuted
 
 @Composable
@@ -48,6 +58,8 @@ fun DevicesScreen(
 ) {
     var pending by remember { mutableStateOf<DeviceInfo?>(null) }
     val devices = state.devices
+    val offlineCount = devices.count { !it.online }
+    val visible = if (state.hideOffline) devices.filter { it.online } else devices
 
     LazyColumn(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -65,6 +77,7 @@ fun DevicesScreen(
                             )
                             Text(
                                 "${devices.count { it.online }} ${tr("online", "অনলাইন")} · " +
+                                    "$offlineCount ${tr("offline", "অফলাইন")} · " +
                                     "${devices.count { it.blocked }} ${tr("blocked", "ব্লকড")}",
                                 fontSize = 12.sp,
                                 color = TextMuted,
@@ -72,6 +85,32 @@ fun DevicesScreen(
                         }
                         TextButton(onClick = { vm.refreshDevices() }) {
                             Text(tr("Refresh", "রিফ্রেশ"), color = MaterialTheme.colorScheme.primary, fontSize = 13.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        tr(
+                            "↓ Download = internet → device   ·   ↑ Upload = device → internet",
+                            "↓ ডাউনলোড = ইন্টারনেট → ডিভাইস   ·   ↑ আপলোড = ডিভাইস → ইন্টারনেট",
+                        ),
+                        fontSize = 10.5.sp,
+                        color = TextMuted,
+                    )
+                    if (offlineCount > 0) {
+                        Spacer(Modifier.height(6.dp))
+                        TextButton(
+                            onClick = { vm.setHideOffline(!state.hideOffline) },
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                        ) {
+                            Text(
+                                if (state.hideOffline)
+                                    tr("Show all ($offlineCount offline hidden)", "সব দেখান ($offlineCount অফলাইন লুকানো)")
+                                else
+                                    tr("Clear $offlineCount offline device(s)", "$offlineCount অফলাইন ডিভাইস সরান"),
+                                color = Teal,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -83,10 +122,27 @@ fun DevicesScreen(
             }
         }
 
-        if (devices.isEmpty()) {
-            item { AppCard { EmptyHint(tr("No devices found.", "কোনো ডিভাইস পাওয়া যায়নি।")) } }
+        if (visible.isEmpty()) {
+            item {
+                AppCard {
+                    Column {
+                        EmptyHint(
+                            if (devices.isEmpty()) tr("No devices found.", "কোনো ডিভাইস পাওয়া যায়নি।")
+                            else tr("No devices are online right now.", "এই মুহূর্তে কোনো ডিভাইস অনলাইনে নেই।"),
+                        )
+                        if (devices.isNotEmpty()) {
+                            TextButton(onClick = { vm.setHideOffline(false) }) {
+                                Text(
+                                    tr("Show all devices", "সব ডিভাইস দেখান"),
+                                    color = Teal, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         } else {
-            items(devices, key = { it.mac }) { d ->
+            items(visible, key = { it.mac }) { d ->
                 AppCard {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -108,12 +164,23 @@ fun DevicesScreen(
                                     color = TextMuted,
                                     fontFamily = FontFamily.Monospace,
                                 )
-                                Text(
-                                    "↑ ${formatRate(d.upRate)}   ↓ ${formatRate(d.downRate)}",
-                                    fontSize = 10.5.sp,
-                                    color = Ok,
-                                    fontFamily = FontFamily.Monospace,
-                                )
+                                if (d.online) {
+                                    Spacer(Modifier.height(6.dp))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        SpeedChip(
+                                            Icons.Filled.ArrowDownward,
+                                            tr("Down", "ডাউন"),
+                                            formatRate(d.downRate),
+                                            Teal,
+                                        )
+                                        SpeedChip(
+                                            Icons.Filled.ArrowUpward,
+                                            tr("Up", "আপ"),
+                                            formatRate(d.upRate),
+                                            Indigo,
+                                        )
+                                    }
+                                }
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 if (d.blocked) Tag(tr("blocked", "ব্লকড"), Danger)
@@ -165,6 +232,34 @@ fun DevicesScreen(
                 if (blocking) vm.blockDevice(d.mac, d.name) else vm.unblockDevice(d.mac)
             },
             onDismiss = { pending = null },
+        )
+    }
+}
+
+/** Small labelled speed pill: arrow + Down/Up + value, so the direction is obvious. */
+@Composable
+private fun SpeedChip(icon: ImageVector, label: String, value: String, color: Color) {
+    Row(
+        Modifier
+            .background(color.copy(alpha = 0.10f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 7.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            icon,
+            contentDescription = label,
+            tint = color,
+            modifier = Modifier.size(12.dp),
+        )
+        Spacer(Modifier.width(3.dp))
+        Text(label, fontSize = 9.5.sp, color = TextMuted)
+        Spacer(Modifier.width(3.dp))
+        Text(
+            value,
+            fontSize = 10.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = color,
+            fontFamily = FontFamily.Monospace,
         )
     }
 }

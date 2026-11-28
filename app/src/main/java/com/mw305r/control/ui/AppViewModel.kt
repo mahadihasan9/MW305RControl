@@ -52,6 +52,8 @@ data class UiState(
     val parental: ParentalInfo? = null,
     val pingResult: String = "",
     val toast: String? = null,
+    /** Hide devices the router has not seen for a while (they stay in the router's list). */
+    val hideOffline: Boolean = false,
     /** (download, upload) bytes/s samples for the live chart, oldest first. */
     val speedHistory: List<Pair<Long, Long>> = emptyList(),
 )
@@ -63,7 +65,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var repo: RouterRepository? = null
     private var liveJob: Job? = null
 
-    private val _state = MutableStateFlow(UiState())
+    private val _state = MutableStateFlow(
+        UiState(hideOffline = prefs.getBoolean("hideOffline", false))
+    )
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     val savedHost: String get() = prefs.getString("host", "192.168.1.1") ?: "192.168.1.1"
@@ -176,6 +180,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 _state.update { it.copy(devices = devices, access = access) }
             }
         }
+    }
+
+    /** Hides (or shows again) devices the router lists but no longer sees online. */
+    fun setHideOffline(hide: Boolean) {
+        prefs.edit().putBoolean("hideOffline", hide).apply()
+        _state.update { it.copy(hideOffline = hide) }
     }
 
     // --------------------------------------------------------- live updates

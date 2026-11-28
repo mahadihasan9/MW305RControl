@@ -221,7 +221,7 @@ fun SystemScreen(
                     DangerButton(tr("Reboot router", "রাউটার রিবুট")) { confirmReboot = true }
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        "MW305R Control · v1.0.0",
+                        "MW305R Control · v1.1.0",
                         fontSize = 11.sp, color = TextMuted,
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                     )
