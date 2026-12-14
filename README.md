@@ -99,9 +99,9 @@ Output: `app/build/outputs/apk/release/app-release.apk`
 
 ```properties
 storeFile=app/keystore/release.jks
-storePassword=********
-keyAlias=mw305r
-keyPassword=********
+storePassword=your_pass
+keyAlias=my_pass
+keyPassword=my_pass
 ```
 
 Without that file the release variant is built unsigned. **Never commit
